@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Bell, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, DollarSign, ExternalLink, Filter, LayoutDashboard, Menu, Pencil, Plus, Search, Trash2, TrendingUp, X } from 'lucide-react'
+import { Bell, CalendarDays, ChevronLeft, ChevronRight, ClipboardList, DollarSign, ExternalLink, Filter, LayoutDashboard, Menu, Moon, Pencil, Plus, Search, Sun, Trash2, TrendingUp, X } from 'lucide-react'
 import { createClient } from '@supabase/supabase-js'
 
 const urlLogotipo = '/logo_montanha_2_VERSAO_2.png'
@@ -27,6 +27,7 @@ const iniciais: Chamado[] = [
 ]
 
 export default function Pagina() {
+  const [temaEscuro, setTemaEscuro] = useState(false)
   const [hoje, setHoje] = useState(() => new Date())
   const [chamados, setChamados] = useState<Chamado[]>([])
   const [persistenciaPronta, setPersistenciaPronta] = useState(false)
@@ -48,6 +49,22 @@ export default function Pagina() {
   const [diaSelecionado, setDiaSelecionado] = useState(hoje.getDate())
   const [acompanhandoMesAtual, setAcompanhandoMesAtual] = useState(true)
   const ultimaDataVerificada = useRef(dataLocal(new Date()))
+
+  useEffect(() => {
+    const temaSalvo = window.localStorage.getItem('chamatech-tema')
+    const escuro = temaSalvo === 'escuro'
+    setTemaEscuro(escuro)
+    document.documentElement.classList.toggle('dark', escuro)
+    document.documentElement.classList.toggle('light', !escuro)
+  }, [])
+
+  function alternarTema() {
+    const proximoTemaEscuro = !temaEscuro
+    setTemaEscuro(proximoTemaEscuro)
+    window.localStorage.setItem('chamatech-tema', proximoTemaEscuro ? 'escuro' : 'claro')
+    document.documentElement.classList.toggle('dark', proximoTemaEscuro)
+    document.documentElement.classList.toggle('light', !proximoTemaEscuro)
+  }
 
   useEffect(() => {
     const atualizarData = () => {
@@ -367,7 +384,7 @@ export default function Pagina() {
       <nav className="mt-10 flex flex-col gap-2" aria-label="Menu principal"><p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Menu principal</p><button type="button" onClick={() => navegarPara('inicio')} className="flex items-center gap-3 rounded-xl bg-[#eaf1f7] px-3 py-3 text-sm font-semibold text-[#163d62]"><LayoutDashboard /> Visão geral</button><button type="button" onClick={() => navegarPara('calendario')} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-500 hover:bg-slate-50"><CalendarDays /> Calendário</button><button type="button" onClick={() => navegarPara('chamados')} className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-500 hover:bg-slate-50"><ClipboardList /> Meus chamados <span className="ml-auto rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold">{chamados.length}</span></button></nav>
       <div className="mt-auto border-t border-slate-100 pt-5"><div className="flex items-center gap-3 rounded-xl bg-slate-50 p-3"><div className="flex size-9 items-center justify-center rounded-full bg-[#f6d7bc] text-xs font-bold text-[#8b5132]">CS</div><div><p className="text-xs font-bold">Caio Sodré</p><p className="text-[11px] text-slate-400">Técnico independente</p></div></div></div>
     </aside>
-    <main className="lg:pl-[252px]"><header className="flex h-[76px] items-center justify-between border-b border-slate-200 bg-white px-5 sm:px-8"><div className="flex items-center gap-3"><button className="lg:hidden" aria-label="Abrir menu"><Menu /></button><img src={urlLogotipo} alt="Logo do portfólio" className="size-10 rounded-xl border border-orange-200 bg-white object-contain p-0.5" /><div><p className="text-xs font-medium text-slate-400">{hoje.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p><h1 className="text-lg font-bold tracking-tight">{saudacaoPorHorario(hoje.getHours())}, Caio</h1></div></div><div className="flex items-center gap-2">{supabase && <button onClick={() => supabase.auth.signOut()} className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50">Sair</button>}<button onClick={() => setNotificacoes(0)} className="relative flex size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500" aria-label="Notificações"><Bell />{notificacoes > 0 && <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-[#ef8d49] text-[9px] font-bold text-white">{notificacoes}</span>}</button></div></header>
+    <main className="lg:pl-[252px]"><header className="flex h-[76px] items-center justify-between border-b border-slate-200 bg-white px-5 sm:px-8"><div className="flex items-center gap-3"><button className="lg:hidden" aria-label="Abrir menu"><Menu /></button><img src={urlLogotipo} alt="Logo do portfólio" className="size-10 rounded-xl border border-orange-200 bg-white object-contain p-0.5" /><div><p className="text-xs font-medium text-slate-400">{hoje.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p><h1 className="text-lg font-bold tracking-tight">{saudacaoPorHorario(hoje.getHours())}, Caio</h1></div></div><div className="flex items-center gap-2">{supabase && <button onClick={() => supabase.auth.signOut()} className="rounded-lg px-3 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-50">Sair</button>}<button type="button" onClick={alternarTema} className="flex size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition hover:bg-slate-50" aria-label={temaEscuro ? 'Ativar modo claro' : 'Ativar modo escuro'} title={temaEscuro ? 'Modo claro' : 'Modo escuro'}>{temaEscuro ? <Sun size={18} /> : <Moon size={18} />}</button><button onClick={() => setNotificacoes(0)} className="relative flex size-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500" aria-label="Notificações"><Bell />{notificacoes > 0 && <span className="absolute right-1 top-1 flex size-4 items-center justify-center rounded-full bg-[#ef8d49] text-[9px] font-bold text-white">{notificacoes}</span>}</button></div></header>
       <div id="inicio" className="mx-auto max-w-[1400px] px-5 py-7 sm:px-8">{mensagemDados && <p role="alert" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">{mensagemDados}</p>}<section className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-sm font-medium text-[#ef8d49]">Seu resumo mensal</p><h2 className="mt-1 text-3xl font-bold tracking-tight text-[#163d62]">Visão geral</h2><p className="mt-1 text-sm text-slate-500">Dados calculados diretamente dos seus chamados registrados.</p></div><div className="flex flex-wrap gap-2"><button onClick={() => setModal(true)} className="flex w-fit items-center gap-2 rounded-xl bg-[#ef8d49] px-4 py-2.5 text-sm font-bold text-white"><Plus /> Novo chamado</button><button onClick={() => filtrados[0] && setEditando(filtrados[0])} className="flex w-fit items-center gap-2 rounded-xl border border-[#163d62] px-4 py-2.5 text-sm font-bold text-[#163d62]"><Pencil /> Editar chamado</button></div></section>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm"><span className="text-xs font-semibold uppercase tracking-wide text-slate-400">Período do resumo</span><div className="flex items-center gap-2"><button type="button" onClick={() => mudarMes(-1)} aria-label="Ver mês anterior" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><ChevronLeft size={18} /></button><strong className="min-w-32 text-center text-sm text-[#163d62]">{nomesMeses[mes]} {ano}</strong><button type="button" onClick={() => mudarMes(1)} aria-label="Ver próximo mês" disabled={mesEhAtual} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-30"><ChevronRight size={18} /></button>{!mesEhAtual && <button type="button" onClick={voltarAoMesAtual} className="ml-1 rounded-lg border border-[#163d62] px-3 py-2 text-xs font-bold text-[#163d62]">Mês atual</button>}</div></div>
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Indicador rotulo="Chamados atendidos" valor={String(concluidos)} ajuda={`${chamadosDoMes.length} registrados neste mês`} icone={<ClipboardList />} /><Indicador rotulo="Dias trabalhados" valor={String(diasComServico)} ajuda="dias únicos com serviço no mês" icone={<CalendarDays />} /><Indicador rotulo="Total a receber" valor={`R$ ${total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`} ajuda="soma dos valores deste mês" icone={<DollarSign />} /><Indicador rotulo="Avanço médio" valor={`${mediaAvanco}%`} ajuda="progresso médio deste mês" icone={<TrendingUp />} /></section>
