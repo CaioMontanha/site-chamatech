@@ -1,0 +1,69 @@
+name: Deploy Supabase Edge Function
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'supabase/functions/keep-alive/**'
+      - 'supabase/config.jsonc'
+      - '.github/workflows/deploy-supabase.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'supabase/functions/keep-alive/**'
+      - 'supabase/config.jsonc'
+      - '.github/workflows/deploy-supabase.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-supabase-keep-alive
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Install Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Check Edge Function types
+        run: deno check supabase/functions/keep-alive/index.ts
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@3c2f5e2ae34c34e428e8e206e2c4d21fa2d20fbf # v2.1.1
+        with:
+          version: 3.4.0
+
+      - name: Check deployment credentials
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN" || {
+            echo "::error::Add SUPABASE_ACCESS_TOKEN to the repository Actions secrets."
+            exit 1
+          }
+
+      - name: Deploy keep-alive
+        run: >-
+          supabase functions deploy keep-alive
+          --remote=hqcperczmiviqtdcptms
+          --yes

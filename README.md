@@ -35,6 +35,8 @@ Se `supabase functions new keep-alive` informar que a função já existe, siga 
 
 No GitHub, abra **Settings → Secrets and variables → Actions → New repository secret** e crie o segredo `KEEP_ALIVE_SECRET` com exatamente o mesmo valor definido no Supabase. O workflow [keep-alive.yml](.github/workflows/keep-alive.yml) faz um `POST` todos os dias às 12:00 UTC. Também é possível executá-lo manualmente pela aba **Actions**.
 
+Para configurar CI/CD, crie também o secret `SUPABASE_ACCESS_TOKEN` com um Personal Access Token que tenha acesso de deploy ao projeto. O workflow [deploy-supabase.yml](.github/workflows/deploy-supabase.yml) verifica os tipos da Edge Function em pushes e pull requests para `main`; após um push válido na `main`, publica `keep-alive` automaticamente. Também pode ser executado manualmente pela aba **Actions**. O project ref já está configurado no workflow.
+
 ### Testar com curl
 
 Substitua `SEU_SEGREDO_FORTE` pelo valor configurado no Supabase:
