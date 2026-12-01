@@ -1,3 +1,5 @@
+/// <reference lib="deno.ns" />
+
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const json = (body: Record<string, unknown>, status = 200) =>
