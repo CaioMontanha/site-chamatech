@@ -227,3 +227,23 @@ html.dark option {
   background-color: #1f2937;
   color: #e5e7eb;
 }
+
+html.dark [class~="hover:bg-slate-50"]:hover {
+  background-color: #273449;
+}
+
+html.dark [class~="hover:bg-slate-100"]:hover {
+  background-color: #374151;
+}
+
+html.dark [class~="hover:text-slate-700"]:hover {
+  color: #f3f4f6;
+}
+
+html.dark [class~="hover:bg-red-50"]:hover {
+  background-color: #48272d;
+}
+
+html.dark [class~="hover:text-red-600"]:hover {
+  color: #fca5a5;
+}
